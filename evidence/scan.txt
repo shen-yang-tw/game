@@ -1,0 +1,20 @@
+=== FILE LIST ===
+./evidence/desktop-gameplay.png
+./evidence/desktop-start-1440.png
+./evidence/desktop-start.png
+./evidence/mobile-gameplay2.png
+./evidence/mobile-gameplay.png
+./evidence/mobile-start-playwright.png
+./evidence/mobile-start.png
+./HANDOVER-STATE.md
+./index.html
+=== EXTERNAL RESOURCE SCAN ===
+NONE_FOUND
+=== SECRET SCAN (basic) ===
+NONE_FOUND
+=== FILE SIZE ===
+28046 index.html
+=== HTML STRUCTURE CHECK ===
+HTML_PARSE_OK
+=== RESULT ===
+STATIC_SCAN_PASS

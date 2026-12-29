@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>橘貓接星星</title>
+  <meta name="description" content="幫可愛的橘貓接住從天上掉下來的星星！手機電腦都能玩。">
+  <style>
+    :root {
+      --bg-top: #1a1a3e;
+      --bg-mid: #2d1b4e;
+      --bg-bot: #4a2c5e;
+      --panel: rgba(255,255,255,0.12);
+      --panel-border: rgba(255,255,255,0.2);
+      --text: #fff8f0;
+      --accent: #ffb347;
+      --accent2: #ff8c42;
+      --star: #ffe066;
+      --danger: #ff6b6b;
+      --good: #7ee8a0;
+      --shadow: rgba(0,0,0,0.25);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      color: var(--text);
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .app {
+      width: min(100vw, 520px);
+      height: min(100dvh, 920px);
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      position: relative;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 4px 8px;
+      flex: 0 0 auto;
+    }
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .title-icon {
+      font-size: 28px;
+      line-height: 1;
+      filter: drop-shadow(0 2px 4px var(--shadow));
+      flex: 0 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(20px, 5vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: #ffd59a;
+      text-shadow: 0 2px 8px rgba(255,140,66,0.35);
+      white-space: nowrap;
+    }
+    .stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex: 0 0 auto;
+    }
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    .pill .label { color: #f0d9c2; margin-right: 4px; font-weight: 600; }
+    .pill .value { color: #fff; font-variant-numeric: tabular-nums; }
+    .pill.lives .value { color: #ffb3b3; letter-spacing: 1px; }
+
+    .game-area {
+      flex: 1 1 auto;
+      min-height: 0;
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3), inset 0 0 0 1px rgba(255,255,255,0.05);
+      background: linear-gradient(180deg, #1c1f4a 0%, #2a2558 45%, #3d3566 70%, #5a7a5a 70.5%, #4a6a4a 100%);
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(26, 20, 50, 0.35);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+      z-index: 10;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .card {
+      width: min(100%, 360px);
+      background: rgba(45, 35, 75, 0.92);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 24px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+    .card-cat {
+      font-size: 64px;
+      line-height: 1;
+      margin-bottom: 8px;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+      animation: bob 1.8s ease-in-out infinite;
+    }
+    @keyframes bob {
+      0%,100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      color: #ffd59a;
+    }
+    .card p {
+      margin: 0 0 10px;
+      line-height: 1.7;
+      color: #efe6dc;
+      font-size: 15px;
+    }
+    .card .score-line {
+      font-size: 18px;
+      margin: 10px 0 6px;
+      color: #fff;
+    }
+    .card .score-big {
+      font-size: 40px;
+      font-weight: 900;
+      color: #ffe066;
+      display: block;
+      margin: 4px 0 10px;
+      text-shadow: 0 2px 10px rgba(255,224,102,0.35);
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(180deg, #ffbe5c 0%, #ff8c42 100%);
+      color: #4a2a10;
+      font-size: 18px;
+      font-weight: 800;
+      padding: 14px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255,140,66,0.4);
+      margin-top: 10px;
+      min-width: 180px;
+      transition: transform 0.08s ease, filter 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: translateY(2px) scale(0.99); }
+    .btn:focus-visible { outline: 3px solid #ffe066; outline-offset: 3px; }
+
+    .controls {
+      flex: 0 0 auto;
+      display: flex;
+      gap: 10px;
+      padding: 10px 0 0;
+    }
+    .ctrl-btn {
+      flex: 1;
+      appearance: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 26px;
+      padding: 14px 0;
+      border-radius: 16px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      font-family: inherit;
+      transition: transform 0.08s ease, background 0.15s ease;
+      touch-action: manipulation;
+    }
+    .ctrl-btn:active, .ctrl-btn.pressed {
+      transform: translateY(2px) scale(0.99);
+      background: rgba(255,179,71,0.28);
+    }
+    .ctrl-btn:focus-visible { outline: 3px solid #ffe066; outline-offset: 2px; }
+    .ctrl-btn .sub {
+      display: block;
+      font-size: 11px;
+      color: #e8d8c8;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .hint {
+      flex: 0 0 auto;
+      text-align: center;
+      font-size: 12px;
+      color: #d8cce8;
+      padding: 8px 4px 0;
+      line-height: 1.5;
+    }
+
+    @media (max-height: 700px) {
+      .app { padding: 6px 10px 8px; }
+      .header { padding: 2px 2px 6px; }
+      .ctrl-btn { padding: 10px 0; font-size: 22px; }
+      .hint { padding-top: 4px; font-size: 11px; }
+      .card { padding: 20px 18px 18px; }
+      .card-cat { font-size: 52px; }
+    }
+    @media (max-width: 380px) {
+      .pill { padding: 6px 9px; font-size: 13px; }
+      .title-icon { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title-wrap">
+        <div class="title-icon" aria-hidden="true">🐱</div>
+        <h1>橘貓接星星</h1>
+      </div>
+      <div class="stats">
+        <div class="pill"><span class="label">分數</span><span class="value" id="score">0</span></div>
+        <div class="pill lives"><span class="label">生命</span><span class="value" id="lives">❤❤❤</span></div>
+      </div>
+    </div>
+
+    <div class="game-area" id="gameArea">
+      <canvas id="game" aria-label="橘貓接星星遊戲畫面" role="img"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="card">
+          <div class="card-cat" id="overlayCat">🐱⭐</div>
+          <h2 id="overlayTitle">橘貓接星星</h2>
+          <p id="overlayMsg">移動小橘貓，接住掉下來的星星！<br>漏接太多星星，遊戲就會結束。</p>
+          <div id="finalScoreWrap" style="display:none;">
+            <div class="score-line">這次分數</div>
+            <span class="score-big" id="finalScore">0</span>
+            <p id="finalMsg" style="margin-bottom:0;"></p>
+          </div>
+          <button class="btn" id="startBtn" type="button">開始遊戲</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="controls" aria-label="移動按鈕">
+      <button class="ctrl-btn" id="leftBtn" type="button" aria-label="向左移動">◀<span class="sub">向左</span></button>
+      <button class="ctrl-btn" id="rightBtn" type="button" aria-label="向右移動">▶<span class="sub">向右</span></button>
+    </div>
+    <div class="hint">手機可按左右鍵，或直接在遊戲畫面上拖動橘貓｜電腦可用 ← → 方向鍵</div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+      const gameArea = document.getElementById('gameArea');
+      const scoreEl = document.getElementById('score');
+      const livesEl = document.getElementById('lives');
+      const overlay = document.getElementById('overlay');
+      const overlayTitle = document.getElementById('overlayTitle');
+      const overlayMsg = document.getElementById('overlayMsg');
+      const overlayCat = document.getElementById('overlayCat');
+      const finalScoreWrap = document.getElementById('finalScoreWrap');
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalMsgEl = document.getElementById('finalMsg');
+      const startBtn = document.getElementById('startBtn');
+      const leftBtn = document.getElementById('leftBtn');
+      const rightBtn = document.getElementById('rightBtn');
+
+      const W = 420;
+      const H = 640;
+      let dpr = 1;
+      let scaleX = 1;
+      let scaleY = 1;
+
+      const state = {
+        running: false,
+        score: 0,
+        lives: 3,
+        time: 0,
+        spawnTimer: 0,
+        spawnInterval: 850,
+        stars: [],
+        pops: [],
+        clouds: [],
+        bgStars: [],
+        cat: { x: W / 2, y: H - 78, w: 84, h: 64, speed: 320, dir: 0, targetX: null },
+        lastTs: 0,
+        touchActive: false
+      };
+
+      function rand(min, max) { return Math.random() * (max - min) + min; }
+      function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+      function resize() {
+        const rect = gameArea.getBoundingClientRect();
+        dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        scaleX = canvas.width / W;
+        scaleY = canvas.height / H;
+      }
+
+      function resetGame() {
+        state.score = 0;
+        state.lives = 3;
+        state.time = 0;
+        state.spawnTimer = 0;
+        state.spawnInterval = 850;
+        state.stars = [];
+        state.pops = [];
+        state.cat.x = W / 2;
+        state.cat.dir = 0;
+        state.cat.targetX = null;
+        state.lastTs = 0;
+        updateHud();
+      }
+
+      function initBg() {
+        state.bgStars = [];
+        for (let i = 0; i < 36; i++) {
+          state.bgStars.push({
+            x: rand(10, W - 10),
+            y: rand(10, H * 0.62),
+            r: rand(1, 2.6),
+            tw: rand(0, Math.PI * 2),
+            sp: rand(0.8, 2.2)
+          });
+        }
+        state.clouds = [
+          { x: 60, y: 95, w: 90, s: 10 },
+          { x: 280, y: 145, w: 110, s: 7 },
+          { x: 170, y: 55, w: 70, s: 12 }
+        ];
+      }
+
+      function updateHud() {
+        scoreEl.textContent = String(state.score);
+        livesEl.textContent = '❤'.repeat(state.lives) + '♡'.repeat(Math.max(0, 3 - state.lives));
+      }
+
+      function spawnStar() {
+        const r = rand(14, 20);
+        const speed = rand(120, 180) + Math.min(120, state.score * 2.2);
+        state.stars.push({
+          x: rand(r + 10, W - r - 10),
+          y: -r - 10,
+          r: r,
+          vy: speed,
+          vx: rand(-18, 18),
+          rot: rand(0, Math.PI * 2),
+          vr: rand(-1.8, 1.8),
+          glow: rand(0.5, 1)
+        });
+      }
+
+      function addPop(x, y, text, color) {
+        state.pops.push({ x, y, text, color, life: 1, vy: -40 });
+      }
+
+      function loseLife(x) {
+        state.lives -= 1;
+        updateHud();
+        addPop(x, H - 130, '哎呀！', '#ffb3b3');
+        if (state.lives <= 0) {
+          endGame();
+        }
+      }
+
+      function endGame() {
+        state.running = false;
+        overlayTitle.textContent = '遊戲結束';
+        overlayCat.textContent = '🐱💫';
+        overlayMsg.style.display = 'none';
+        finalScoreWrap.style.display = 'block';
+        finalScoreEl.textContent = String(state.score);
+        let msg = '再試一次，接到更多星星吧！';
+        if (state.score >= 30) msg = '太厲害了！你是接星星高手！';
+        else if (state.score >= 15) msg = '很棒！橘貓吃得超開心！';
+        else if (state.score >= 5) msg = '不錯喔！再接幾顆就更厲害了！';
+        finalMsgEl.textContent = msg;
+        startBtn.textContent = '再玩一次';
+        overlay.classList.remove('hidden');
+      }
+
+      function startGame() {
+        resetGame();
+        overlayTitle.textContent = '橘貓接星星';
+        overlayCat.textContent = '🐱⭐';
+        overlayMsg.style.display = 'block';
+        finalScoreWrap.style.display = 'none';
+        overlay.classList.add('hidden');
+        state.running = true;
+        state.lastTs = 0;
+      }
+
+      function drawBackground() {
+        // sky gradient
+        const g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, '#14183f');
+        g.addColorStop(0.45, '#2a2458');
+        g.addColorStop(0.7, '#4a3f78');
+        g.addColorStop(0.701, '#6a9a62');
+        g.addColorStop(1, '#4f7d52');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, W, H);
+
+        // moon
+        ctx.save();
+        ctx.fillStyle = '#fff6c9';
+        ctx.shadowColor = '#fff6c9';
+        ctx.shadowBlur = 25;
+        ctx.beginPath();
+        ctx.arc(W - 70, 75, 28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#2a2458';
+        ctx.beginPath();
+        ctx.arc(W - 58, 68, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // background stars
+        for (const s of state.bgStars) {
+          s.tw += 0.02 * s.sp;
+          const a = 0.35 + (Math.sin(s.tw) + 1) * 0.25;
+          ctx.fillStyle = `rgba(255, 255, 220, ${a.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // clouds
+        for (const c of state.clouds) {
+          c.x += c.s * 0.012;
+          if (c.x - c.w > W + 40) c.x = -c.w - 40;
+          drawCloud(c.x, c.y, c.w);
+        }
+
+        // hills / ground details
+        ctx.fillStyle = '#5f8f5a';
+        ctx.beginPath();
+        ctx.moveTo(0, H - 130);
+        ctx.quadraticCurveTo(70, H - 170, 150, H - 135);
+        ctx.quadraticCurveTo(240, H - 100, 320, H - 140);
+        ctx.quadraticCurveTo(380, H - 165, W, H - 130);
+        ctx.lineTo(W, H);
+        ctx.lineTo(0, H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4f7d52';
+        ctx.fillRect(0, H - 90, W, 90);
+
+        // little grass tufts
+        ctx.strokeStyle = '#6ca86a';
+        ctx.lineWidth = 2;
+        for (let i = 20; i < W; i += 45) {
+          ctx.beginPath();
+          ctx.moveTo(i, H - 90);
+          ctx.quadraticCurveTo(i - 5, H - 105, i - 2, H - 112);
+          ctx.moveTo(i, H - 90);
+          ctx.quadraticCurveTo(i + 2, H - 108, i + 8, H - 114);
+          ctx.stroke();
+        }
+      }
+
+      function drawCloud(x, y, w) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, w * 0.5, 18, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - w * 0.28, y + 6, w * 0.28, 14, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + w * 0.28, y + 8, w * 0.26, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawStar(x, y, r, rotation, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rotation);
+        ctx.globalAlpha = alpha;
+        ctx.shadowColor = '#ffe066';
+        ctx.shadowBlur = 18;
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath();
+        const spikes = 5;
+        const outer = r;
+        const inner = r * 0.48;
+        let rot = -Math.PI / 2;
+        const step = Math.PI / spikes;
+        ctx.moveTo(Math.cos(rot) * outer, Math.sin(rot) * outer);
+        for (let i = 0; i < spikes; i++) {
+          ctx.lineTo(Math.cos(rot) * outer, Math.sin(rot) * outer);
+          rot += step;
+          ctx.lineTo(Math.cos(rot) * inner, Math.sin(rot) * inner);
+          rot += step;
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fff7b8';
+        ctx.beginPath();
+        ctx.arc(-r * 0.15, -r * 0.15, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCat(c) {
+        const x = c.x;
+        const y = c.y;
+        ctx.save();
+        ctx.translate(x, y);
+
+        // shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.2)';
+        ctx.beginPath();
+        ctx.ellipse(0, 36, 38, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // tail
+        ctx.strokeStyle = '#e07a2f';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(28, 18);
+        ctx.quadraticCurveTo(52, 8, 50, -10 + Math.sin(state.time * 6) * 4);
+        ctx.stroke();
+        // tail stripes
+        ctx.strokeStyle = '#f2a35a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(38, 12);
+        ctx.lineTo(42, 6);
+        ctx.moveTo(46, 4);
+        ctx.lineTo(48, -2);
+        ctx.stroke();
+
+        // body
+        ctx.fillStyle = '#f39a4a';
+        ctx.beginPath();
+        ctx.ellipse(0, 10, 34, 26, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // belly
+        ctx.fillStyle = '#ffd8a8';
+        ctx.beginPath();
+        ctx.ellipse(0, 16, 20, 17, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // paws
+        ctx.fillStyle = '#f2a35a';
+        const pawY = 32;
+        for (const px of [-18, -6, 6, 18]) {
+          ctx.beginPath();
+          ctx.ellipse(px, pawY, 7, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ears
+        function ear(ex, dir) {
+          ctx.fillStyle = '#f39a4a';
+          ctx.beginPath();
+          ctx.moveTo(ex, -24);
+          ctx.lineTo(ex + dir * 18, -48);
+          ctx.lineTo(ex + dir * 24, -18);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#ffbf9a';
+          ctx.beginPath();
+          ctx.moveTo(ex + dir * 4, -24);
+          ctx.lineTo(ex + dir * 15, -41);
+          ctx.lineTo(ex + dir * 20, -20);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ear(-16, -1);
+        ear(16, 1);
+
+        // head
+        ctx.fillStyle = '#f39a4a';
+        ctx.beginPath();
+        ctx.arc(0, -10, 30, 0, Math.PI * 2);
+        ctx.fill();
+
+        // cheeks
+        ctx.fillStyle = '#ffd8a8';
+        ctx.beginPath();
+        ctx.ellipse(-16, -2, 10, 8, 0, 0, Math.PI * 2);
+        ctx.ellipse(16, -2, 10, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // face inner
+        ctx.fillStyle = '#ffd8a8';
+        ctx.beginPath();
+        ctx.ellipse(0, -4, 16, 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // eyes
+        const blink = Math.sin(state.time * 2.2) > 0.97;
+        ctx.fillStyle = '#4a2f22';
+        if (blink) {
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#4a2f22';
+          ctx.beginPath();
+          ctx.moveTo(-16, -14); ctx.lineTo(-8, -14);
+          ctx.moveTo(8, -14); ctx.lineTo(16, -14);
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.ellipse(-12, -14, 3.2, 3.8, 0, 0, Math.PI * 2);
+          ctx.ellipse(12, -14, 3.2, 3.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // eye shine
+          ctx.fillStyle = '#fff';
+          ctx.beginPath();
+          ctx.arc(-13.2, -15.5, 1.2, 0, Math.PI * 2);
+          ctx.arc(10.8, -15.5, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // nose
+        ctx.fillStyle = '#ff9aa8';
+        ctx.beginPath();
+        ctx.moveTo(0, -8);
+        ctx.lineTo(-3.5, -4);
+        ctx.lineTo(3.5, -4);
+        ctx.closePath();
+        ctx.fill();
+
+        // mouth
+        ctx.strokeStyle = '#8a5a44';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -4);
+        ctx.lineTo(0, -1);
+        ctx.moveTo(0, -1);
+        ctx.quadraticCurveTo(-4, 3, -7, 0);
+        ctx.moveTo(0, -1);
+        ctx.quadraticCurveTo(4, 3, 7, 0);
+        ctx.stroke();
+
+        // whiskers
+        ctx.strokeStyle = '#8a5a44';
+        ctx.lineWidth = 1.4;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(side * 10, -6); ctx.lineTo(side * 30, -10);
+          ctx.moveTo(side * 10, -2); ctx.lineTo(side * 30, -2);
+          ctx.moveTo(side * 10, 2);  ctx.lineTo(side * 28, 6);
+          ctx.stroke();
+        }
+
+        // forehead stripes
+        ctx.strokeStyle = '#de7a35';
+        ctx.lineWidth = 2;
+        for (const dx of [-8, 0, 8]) {
+          ctx.beginPath();
+          ctx.moveTo(dx, -34);
+          ctx.lineTo(dx * 0.7, -26);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawPops() {
+        for (const p of state.pops) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.font = 'bold 22px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.text, p.x, p.y);
+          ctx.restore();
+        }
+      }
+
+      function update(dt) {
+        state.time += dt;
+
+        // move cat
+        const cat = state.cat;
+        if (cat.targetX !== null) {
+          const dx = cat.targetX - cat.x;
+          cat.x += dx * Math.min(1, dt * 12);
+        } else if (cat.dir !== 0) {
+          cat.x += cat.dir * cat.speed * dt;
+        }
+        cat.x = clamp(cat.x, 42, W - 42);
+
+        // spawn stars
+        state.spawnTimer -= dt * 1000;
+        if (state.spawnTimer <= 0) {
+          spawnStar();
+          // occasionally spawn a bonus small cluster feel by reducing next interval
+          const minInterval = Math.max(380, 850 - state.score * 10);
+          state.spawnInterval = rand(minInterval, minInterval + 350);
+          state.spawnTimer = state.spawnInterval;
+        }
+
+        // update stars
+        for (let i = state.stars.length - 1; i >= 0; i--) {
+          const s = state.stars[i];
+          s.y += s.vy * dt;
+          s.x += s.vx * dt;
+          s.rot += s.vr * dt;
+          if (s.x < s.r + 4) { s.x = s.r + 4; s.vx *= -1; }
+          if (s.x > W - s.r - 4) { s.x = W - s.r - 4; s.vx *= -1; }
+
+          // catch collision (generous hitbox)
+          const dx = s.x - cat.x;
+          const dy = s.y - (cat.y - 10);
+          const hitX = Math.abs(dx) < (cat.w * 0.45 + s.r * 0.6);
+          const hitY = dy > -s.r - 10 && dy < 28 + s.r * 0.3;
+          if (hitX && hitY) {
+            state.score += 1;
+            updateHud();
+            addPop(s.x, s.y - 10, '+1 ⭐', '#ffe98a');
+            state.stars.splice(i, 1);
+            continue;
+          }
+
+          // missed
+          if (s.y - s.r > H - 90) {
+            const missX = s.x;
+            state.stars.splice(i, 1);
+            loseLife(missX);
+            if (!state.running) return;
+          }
+        }
+
+        // update pops
+        for (let i = state.pops.length - 1; i >= 0; i--) {
+          const p = state.pops[i];
+          p.y += p.vy * dt;
+          p.life -= dt * 1.2;
+          if (p.life <= 0) state.pops.splice(i, 1);
+        }
+      }
+
+      function render() {
+        ctx.save();
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        drawBackground();
+
+        // stars
+        for (const s of state.stars) {
+          drawStar(s.x, s.y, s.r, s.rot, 0.95);
+        }
+
+        drawCat(state.cat);
+        drawPops();
+
+        // ground label (subtle)
+        if (!state.running && state.score === 0 && state.lives === 3) {
+          // no-op, overlay handles
+        }
+        ctx.restore();
+      }
+
+      function loop(ts) {
+        requestAnimationFrame(loop);
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.033, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        if (state.running) update(dt);
+        render();
+      }
+
+      // Input handling
+      function setDir(dir) { state.cat.dir = dir; state.cat.targetX = null; }
+      function clearDir(dir) { if (state.cat.dir === dir) state.cat.dir = 0; }
+
+      leftBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); leftBtn.classList.add('pressed'); setDir(-1); leftBtn.setPointerCapture(e.pointerId); });
+      leftBtn.addEventListener('pointerup', (e) => { leftBtn.classList.remove('pressed'); clearDir(-1); });
+      leftBtn.addEventListener('pointercancel', () => { leftBtn.classList.remove('pressed'); clearDir(-1); });
+      leftBtn.addEventListener('pointerleave', (e) => { if (e.buttons === 0) { leftBtn.classList.remove('pressed'); clearDir(-1); } });
+
+      rightBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); rightBtn.classList.add('pressed'); setDir(1); rightBtn.setPointerCapture(e.pointerId); });
+      rightBtn.addEventListener('pointerup', () => { rightBtn.classList.remove('pressed'); clearDir(1); });
+      rightBtn.addEventListener('pointercancel', () => { rightBtn.classList.remove('pressed'); clearDir(1); });
+      rightBtn.addEventListener('pointerleave', (e) => { if (e.buttons === 0) { rightBtn.classList.remove('pressed'); clearDir(1); } });
+
+      // Drag on canvas
+      function pointerToGameX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const ratio = (clientX - rect.left) / rect.width;
+        return ratio * W;
+      }
+      canvas.addEventListener('pointerdown', (e) => {
+        state.touchActive = true;
+        state.cat.targetX = pointerToGameX(e.clientX);
+        canvas.setPointerCapture(e.pointerId);
+        e.preventDefault();
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.touchActive) return;
+        state.cat.targetX = pointerToGameX(e.clientX);
+      });
+      canvas.addEventListener('pointerup', () => { state.touchActive = false; state.cat.targetX = null; });
+      canvas.addEventListener('pointercancel', () => { state.touchActive = false; state.cat.targetX = null; });
+
+      // Keyboard
+      const keys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { keys.add('left'); e.preventDefault(); }
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { keys.add('right'); e.preventDefault(); }
+        if ((e.key === 'Enter' || e.key === ' ') && !state.running) { e.preventDefault(); startGame(); }
+        syncKeys();
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.delete('left');
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.delete('right');
+        syncKeys();
+      });
+      function syncKeys() {
+        if (keys.has('left') && !keys.has('right')) setDir(-1);
+        else if (keys.has('right') && !keys.has('left')) setDir(1);
+        else if (!state.touchActive) { state.cat.dir = 0; }
+      }
+
+      startBtn.addEventListener('click', startGame);
+
+      // Prevent page scrolling on mobile
+      document.addEventListener('touchmove', (e) => { e.preventDefault(); }, { passive: false });
+
+      // Init
+      window.addEventListener('resize', resize);
+      resize();
+      initBg();
+      resetGame();
+      render();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
