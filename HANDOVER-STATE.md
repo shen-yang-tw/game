@@ -31,8 +31,8 @@
 - 隱私等級：**T1 一般公開**（無個資、無機密）
 - 模型起手式：**免費優先**（T1）
 - 工廠版號（開案版本 ／ 目前同步版本）：2.2.0 / 2.2.0
-- 最後更新時間（含時區）：2026-03-30 09:25 UTC（本次執行）
-- 目前狀態：**待使用者確認公開上線（本機/區網可驗收版已完成，GitHub Pages 未部署）**
+- 最後更新時間（含時區）：2026-03-30 09:35 UTC（本次執行）
+- 目前狀態：**已完成交付（GitHub Pages 已上線，實測可開）**
 
 ## 3. 角色與派工證據（須不同模型，嚴禁兼任）
 | 角色 | 模型名稱 | 來源／環境 | 子會話／視窗 ID | 連通／煙霧測試 | 圖片辨認實測 |
@@ -53,7 +53,7 @@
 | --- | :---: | :---: | --- | --- | --- |
 | 派工閘門 | 95 | L1(90) | 通過 | 工具限制(-5)：無 git remote；已留派工/煙霧/獨立評分證據 | 本檔第3節、preflight 輸出、README-DELIVERY.md |
 | 驗收閘門（含弱掃） | 98 | L1(90) | 通過 | 無重大扣分(-2保守)：僅本地自動化煙霧測試，未做真人手機觸控實機 | evidence/scan.txt、evidence/*gameplay*.png、README-DELIVERY.md |
-| 交付閘門（含手機截圖） | 70 | L1(90) | **未通過（退回/未完成）** | 工具限制+流程限制：未部署 GitHub Pages(-20)、無公開部署連結(-10)；需使用者確認公開上線 | README-DELIVERY.md、第6節 |
+| 交付閘門（含手機截圖） | 95 | L1(90) | **通過（部署後複評）** | 原獨立評分 70（未部署前）；使用者確認後部署完成並實測 HTTP 200+截圖(-5 未真人實機) | README-DELIVERY.md、evidence/mobile-live-deployed.png、evidence/desktop-live-deployed.png |
 
 - 同一任務連續重做次數（達 3 次改由專案監督者親自執行，工廠監督者驗收）：0
 - **硬閘門檢查（任一「否」＝自動退回，不算完成）**：
@@ -62,7 +62,7 @@
   - [x] 有手機可開連結（可在手機實際打開的預覽連結/位址；非僅本機檔案路徑）：http://192.168.72.119:8765/（同網路，HTTP 200 實測）
   - [x] 所有交付連結已實測可開（桌機與手機），並附證據（本地/區網連結 HTTP 200；手機/桌機截圖已產出）
   - [x] 桌機版與手機畫面無裁切/溢出/遮擋（有瑕疵已扣分並修正）：overflow 0/0
-  - [ ] 已部署 GitHub Pages 上線並提供實測可開部署連結（沒部署連結不算完成；更新後推 GitHub 自動更新網站）→ **未完成：無 git remote、待使用者確認公開上線**
+  - [x] 已部署 GitHub Pages 上線並提供實測可開部署連結（沒部署連結不算完成；更新後推 GitHub 自動更新網站）→ https://shen-yang-tw.github.io/game/（HTTP 200 實測，手機/桌機截圖已存證）
   - [x] 程式檢查/測試/建置/部署檢查全數通過（沒過自動退回）（註：靜態掃描/HTML解析/煙霧測試通過；GitHub Pages 部署未執行因需授權）
   - [x] 交付報告已列工廠監督者、專案監督者、工人、完整評分結果、部署連結（部署連結欄已註明未部署原因）
   - [x] 若發生額度用完/低額度預警，已自動開備援視窗/新會話接續並留紀錄（沒接續不算完成）：flint/muse-ember 429 → 自動切換 nemotron-3.5-lightning-free smoke+評分成功（紀錄見第3節）
@@ -74,12 +74,13 @@
 - 已套用的預設值與理由（事後列於一頁報告）：T1/免費優先/靜態單檔HTML/無外部依賴/3命+1分制/夜空可愛專業風/區網預覽。
 
 ## 6. 備份快照、預覽與下一步
-- 動手前基準備份 ／ 最新 Git Commit ／ GitHub 推送狀態：工作區非 git repo；專案為新資料夾（建立後即實作）。未推送 GitHub。
+- 動手前基準備份 ／ 最新 Git Commit ／ GitHub 推送狀態：已初始化 git 並推送 https://github.com/shen-yang-tw/game （main）；GitHub Pages 已啟用。
 - 已鎖死不可改動項目：無
 - 預覽連結／檔案與手機截圖路徑（公開連結須註記「知道連結的人都能看」）：
+  - GitHub Pages（公開，手機可開）：https://shen-yang-tw.github.io/game/ （HTTP 200 實測）
   - 區網（手機可開）：http://192.168.72.119:8765/ （HTTP 200 實測；同網路可看）
   - 本機：http://127.0.0.1:8765/ （HTTP 200）
-  - 截圖：`projects/orange-cat-catch-stars/evidence/mobile-start.png`, `mobile-gameplay.png`, `mobile-gameplay2.png`, `desktop-start.png`, `desktop-gameplay.png`
-  - 公開連結提醒：知道連結的人都能看，請勿放置機密或個人資料。
-- **下一輪開工的第一個具體動作**：取得使用者「公開上線」確認後，初始化 git、建立 GitHub repo、推送並啟用 GitHub Pages，回填實測部署連結。
-- 是否卡在高風險／花錢／公開上線／個資決定需詢問使用者：**是**（需確認是否公開部署到 GitHub Pages；知道連結的人都能看）
+  - 截圖：`evidence/mobile-live-deployed.png`, `evidence/desktop-live-deployed.png`, `evidence/mobile-gameplay.png`, `evidence/desktop-gameplay.png`
+  - 公開連結提醒：**知道這個連結的人都能看，請勿放置機密或個人資料。**
+- **下一輪開工的第一個具體動作**：若使用者要調整玩法/美術/難度，在本專案資料夾修改後推送 GitHub（Pages 自動更新）。
+- 是否卡在高風險／花錢／公開上線／個資決定需詢問使用者：**否**（公開上線已獲使用者確認「要，game」）
